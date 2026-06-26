@@ -17,8 +17,8 @@
 #'     (*no freedom at all*) to 5 (*complete freedom*)}
 #'   \item{ethics_1}{Agreement with statement "Journalists should always adhere
 #'     to codes of professional ethics, regardless of situation and context",
-#'     scale from 1 (*strongly disagree*) to 5 (*strongly agree*)
-#'     (*reverse-coded!*)}
+#'     scale from 1 (*strongly agree*) to 5 (*strongly disagree*)
+#'     (*already reverse-coded!*)}
 #'   \item{ethics_2}{Agreement with statement "What is ethical in journalism
 #'     depends on the specific situation.",
 #'     scale from 1 (*strongly disagree*) to 5 (*strongly agree*)}
