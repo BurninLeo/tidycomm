@@ -383,7 +383,7 @@ cohens_d <- function(x, y, pooled_sd = TRUE, na.rm = TRUE) {
 ##
 ## @param x a [tdcmm] model
 ##
-## @return a [ggplot2] object
+## @return the [tdcmm] object x for display with the plot as an attribute
 ##
 ## @family tdcmm visualize
 #
@@ -439,7 +439,7 @@ visualize_t_test <- function(x, design = design_lmu()) {
                   ci_95_ul = calculate_ci_ul(.data$M, .data$SD, .data$N))
 
   # build graph
-  data %>%
+  g <- data %>%
     ggplot2::ggplot(ggplot2::aes(xmin = .data$ci_95_ll,
                                  x = .data$M,
                                  xmax = .data$ci_95_ul,
@@ -456,6 +456,11 @@ visualize_t_test <- function(x, design = design_lmu()) {
                                 guide = ggplot2::guide_legend(reverse = TRUE)) +
     design$theme() +
     ggplot2::theme(legend.position = "bottom")
+
+  # Display chart, but also pipe through original result
+  print(g)
+  attr(x, "plot") <- g
+  return(x)
 }
 
 # Constructors ----

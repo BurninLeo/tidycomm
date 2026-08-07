@@ -332,7 +332,7 @@ correlation_test <- function(var_comb, data, method) {
 ## "alpha" (points appear slightly transparent so that multiple points in the
 ## same position are more easily visible); only affects regular correlation.
 ##
-## @return a [ggplot2] object
+## @return the [tdcmm] object x for display with the plot as an attribute
 ##
 ## @family tdcmm visualize
 #
@@ -357,25 +357,30 @@ visualize_correlate <- function(x, which = "jitter", design = design_lmu()) {
                           na.rm = TRUE)
   }
 
-  g +
+  g <- g +
     ggplot2::scale_x_continuous(attr(x, "params")$vars[1],
                                 n.breaks = 8) +
     ggplot2::scale_y_continuous(attr(x, "params")$vars[2],
                                 n.breaks = 8) +
     design$theme()
+
+  # Display chart, but also pipe through original result
+  print(g)
+  attr(x, "plot") <- g
+  return(x)
 }
 
 ## Visualize `to_correlation_matrix()` as [GGally::ggpairs] correlogram.
 ##
 ## @param x a [tdcmm] model
 ##
-## @return a [ggplot2] object
+## @return the [tdcmm] object x for display with the plot as an attribute
 ##
 ## @family tdcmm visualize
 #
 ## @keywords internal
 visualize_to_correlation_matrix <- function(x, design = design_lmu()) {
-  attr(x, "data") %>%
+  g <- attr(x, "data") %>%
     dplyr::select(!!!syms(attr(x, "params")$vars)) %>%
     GGally::ggpairs(cardinality_threshold = 12,
                     axisLabels = "none",
@@ -404,6 +409,11 @@ visualize_to_correlation_matrix <- function(x, design = design_lmu()) {
                                                       na.rm = TRUE),
                                  na = "na")) +
     design$theme()
+
+  # Display chart, but also pipe through original result
+  print(g)
+  attr(x, "plot") <- g
+  return(x)
 }
 
 ## Visualize `correlate(..., partial = TRUE)` as correlation between residuals
@@ -414,7 +424,7 @@ visualize_to_correlation_matrix <- function(x, design = design_lmu()) {
 ## "alpha" (points appear slightly transparent so that multiple points in the
 ## same position are more easily visible); only affects regular correlation.
 ##
-## @return a [ggplot2] object
+## @return the [tdcmm] object x for display with the plot as an attribute
 ##
 ## @family tdcmm visualize
 #
@@ -460,11 +470,16 @@ visualize_partial_correlation <- function(x, which = "jitter", design = design_l
   model2_name <- paste0('Residuals ', var_names[2], ' ~ ', var_names[3])
 
   # Combine and visualize
-  data %>%
+  g <- data %>%
     dplyr::bind_cols(tibble::tibble(!!model1_name := model1_res,
                                     !!model2_name := model2_res)) %>%
     correlate(!!model1_name, !!model2_name) %>%
     visualize(which, design)
+
+  # Display chart, but also pipe through original result
+  print(g)
+  attr(x, "plot") <- g
+  return(x)
 }
 
 ## Helper function to print correlation coefficients together with CIs.

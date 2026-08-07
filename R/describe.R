@@ -207,13 +207,13 @@ kurtosis <- function(x) {
 ##
 ## @param x a [tdcmm] model
 ##
-## @return a [ggplot2] object
+## @return the [tdcmm] object x for display with the plot as an attribute
 ##
 ## @family tdcmm visualize
 #
 ## @keywords internal
 visualize_describe <- function(x, design = design_lmu()) {
-  x %>%
+  g <- x %>%
     dplyr::mutate(Variable = forcats::as_factor(.data$Variable),
                   Variable_desc = forcats::fct_rev(.data$Variable)) %>%
     ggplot2::ggplot(ggplot2::aes(xmin = .data$Min,
@@ -232,19 +232,24 @@ visualize_describe <- function(x, design = design_lmu()) {
                                 n.breaks = 8) +
     ggplot2::scale_y_discrete(NULL) +
     design$theme()
+
+  # Display chart, but also pipe through original result
+  print(g)
+  attr(x, "plot") <- g
+  return(x)
 }
 
 ## Visualize `describe_cat()` as horizontal bar plot
 ##
 ## @param x a [tdcmm] model
 ##
-## @return a [ggplot2] object
+## @return the [tdcmm] object x for display with the plot as an attribute
 ##
 ## @family tdcmm visualize
 ##
 ## @keywords internal
 visualize_describe_cat <- function(x, design = design_lmu()) {
-  x %>%
+  g <- x %>%
     attr("data") %>%
     dplyr::arrange(.data$Variable) %>%
     dplyr::mutate(Variable = forcats::as_factor(.data$Variable),
@@ -259,7 +264,7 @@ visualize_describe_cat <- function(x, design = design_lmu()) {
                   Value = forcats::as_factor(.data$Value),
                   Value_desc = forcats::fct_rev(.data$Value),
                   label_placement = ifelse(dplyr::row_number() == 1, 1, 0),
-                  label_color = ifelse(dplyr::row_number() == 1, "w", "b"))%>%
+                  label_color = ifelse(dplyr::row_number() == 1, "w", "b")) %>%
     ggplot2::ggplot(ggplot2::aes(x = .data$N,
                                  y = .data$Variable_desc,
                                  fill = .data$Value_desc,
@@ -280,6 +285,11 @@ visualize_describe_cat <- function(x, design = design_lmu()) {
                                                  "b" = "black")) +
     design$theme() +
     ggplot2::theme(legend.position = "none")
+
+  # Display chart, but also pipe through original result
+  print(g)
+  attr(x, "plot") <- g
+  return(x)
 }
 
 

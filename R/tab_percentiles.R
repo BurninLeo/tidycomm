@@ -105,7 +105,7 @@ calc_percentiles <- function(var, percentile) {
 ##
 ## @param x a [tdcmm] model
 ##
-## @return a [ggplot2] object
+## @return the [tdcmm] object x for display with the plot as an attribute
 ##
 ## @family tdcmm visualize
 #
@@ -120,7 +120,7 @@ visualize_tab_percentiles <- function(x, design = design_lmu()) {
   data <- tibble::as_tibble(df)
 
   # visualize quartiles
-  data %>%
+  g <- data %>%
     ggplot2::ggplot(ggplot2::aes(x = attr(x, "params")$levels * 100, y = attr(x, "params")$values)) +
     ggplot2::geom_vline(xintercept = 25, linetype = "solid", color = design$comparison_color, size = 0.4) +
     ggplot2::geom_vline(xintercept = 50, linetype = "solid", color = design$comparison_color, size = 0.4) +
@@ -135,6 +135,11 @@ visualize_tab_percentiles <- function(x, design = design_lmu()) {
     ggplot2::annotate("text", x = 58.5, y = max(attr(x, "params")$values), label = "Quartile 3", hjust = 0, vjust = -0.7, size = 1.8) +
     ggplot2::annotate("text", x = 83.5, y = max(attr(x, "params")$values), label = "Quartile 4", hjust = 0, vjust = -0.7, size = 1.8) +
     design$theme()
+
+  # Display chart, but also pipe through original result
+  print(g)
+  attr(x, "plot") <- g
+  return(x)
 }
 
 # Internal helper function ----

@@ -104,8 +104,9 @@ model.tdcmm <- function(x, ...) {
 
 #' Visualize tidycomm output
 #'
-#' Returns [ggplot][ggplot2::ggplot] visualization appropriate to respective `tdcmm` model
-#' (see list below). Returns `NULL` (and a warning) if no visualization has
+#' Prints [ggplot][ggplot2::ggplot] visualization appropriate to respective `tdcmm` model
+#' (see list below). Returns the original [tdcmm] object aith a "plot" attribute attached.
+#' Returns `NULL` (and a warning) if no visualization has
 #' been implemented for the particular model.
 #'
 #' - [describe()]: horizontal box plot depicting a box from Q25 to Q75, a thick
@@ -192,7 +193,7 @@ model.tdcmm <- function(x, ...) {
 #' lines), a `comparison_linetype`, `comparison_color`, and `comparison_size`
 #' for all lines that act as comparative lines, and a [`ggplot2::theme`][ggplot2::theme]
 #'
-#' @return A [ggplot][ggplot2::ggplot] object
+#' @return The [tdcmm] object x with a [ggplot][ggplot2::ggplot] object as "plot" attribute
 #'
 #' @family visualize
 #'
@@ -263,7 +264,7 @@ model.tdcmm <- function(x, ...) {
 #' # To overwrite a certain scale or geom, just append as you would with ggplot2
 #' fbposts %>%
 #'   describe_cat() %>%
-#'   visualize() +
+#'   visualize() %>% attr("plot") +
 #'     ggplot2::scale_fill_grey()
 #'}
 #'

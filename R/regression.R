@@ -274,7 +274,7 @@ tbl_format_footer.tdcmm_rgrssn <- function(x, ...) {
 ##
 ## @param x a [tdcmm] model
 ##
-## @return a [ggplot2] object
+## @return the [tdcmm] object x for display with the plot as an attribute
 ##
 ## @family tdcmm visualize
 #
@@ -303,7 +303,7 @@ visualize_regress_lm <- function(x, which = "jitter", design = design_lmu()) {
                           na.rm = TRUE)
   }
 
-  g +
+  g <- g +
     ggplot2::geom_smooth(method = "lm",
                          se = TRUE,
                          level = .95,
@@ -316,6 +316,11 @@ visualize_regress_lm <- function(x, which = "jitter", design = design_lmu()) {
     ggplot2::scale_x_continuous(NULL) +
     ggplot2::scale_y_continuous(attr(x, "params")$dependent_var) +
     design$theme()
+
+  # Display chart, but also pipe through original result
+  print(g)
+  attr(x, "plot") <- g
+  return(x)
 }
 
 ## Visualize as correlogram between independent variables.
@@ -323,7 +328,7 @@ visualize_regress_lm <- function(x, which = "jitter", design = design_lmu()) {
 ##
 ## @param x a [tdcmm] model
 ##
-## @return a [ggplot2] object
+## @return the [tdcmm] object x for display with the plot as an attribute
 ##
 ## @family tdcmm visualize
 ##
@@ -343,12 +348,14 @@ visualize_regress_correlogram <- function(x, design = design_lmu()) {
                  ") have been dropped for this visualization"),
             call. = FALSE)
   }
-  attr(x, "data") %>%
+  gd <- attr(x, "data") %>%
     dplyr::select(!!!syms(attr(x, "params")$vars)) %>%
     dplyr::select_if(is.numeric) %>%
     correlate() %>%
     to_correlation_matrix() %>%
     visualize(.design = design)
+
+  return(gd)
 }
 
 ## Visualize as residuals v. fitted plot.
@@ -356,7 +363,7 @@ visualize_regress_correlogram <- function(x, design = design_lmu()) {
 ##
 ## @param x a [tdcmm] model
 ##
-## @return a [ggplot2] object
+## @return the [tdcmm] object x for display with the plot as an attribute
 ##
 ## @family tdcmm visualize
 ##
@@ -366,7 +373,7 @@ visualize_regress_resfit <- function(x, design = design_lmu()) {
   mf <- ggplot2::fortify(m)
   lowess_fit <- dplyr::as_tibble(stats::lowess(x = mf$.fitted,
                                                y = mf$.resid))
-  mf %>%
+  g <- mf %>%
     ggplot2::ggplot(ggplot2::aes(x = .data$.fitted,
                                  y = .data$.resid)) +
     ggplot2::geom_hline(yintercept = 0,
@@ -384,6 +391,11 @@ visualize_regress_resfit <- function(x, design = design_lmu()) {
     ggplot2::scale_y_continuous("Residuals",
                                 n.breaks = 8) +
     design$theme(panel.grid = ggplot2::element_blank())
+
+  # Display chart, but also pipe through original result
+  print(g)
+  attr(x, "plot") <- g
+  return(x)
 }
 
 ## Visualize as probability-probability plot.
@@ -391,13 +403,13 @@ visualize_regress_resfit <- function(x, design = design_lmu()) {
 ##
 ## @param x a [tdcmm] model
 ##
-## @return a [ggplot2] object
+## @return the [tdcmm] object x for display with the plot as an attribute
 ##
 ## @family tdcmm visualize
 #
 ## @keywords internal
 visualize_regress_pp <- function(x, design = design_lmu()) {
-  x %>%
+  g <- x %>%
     model() %>%
     ggplot2::fortify() %>%
     tibble::as_tibble() %>%
@@ -418,6 +430,11 @@ visualize_regress_pp <- function(x, design = design_lmu()) {
     ggplot2::scale_y_continuous("Sample Residual Probability",
                                 n.breaks = 8) +
     design$theme(panel.grid = ggplot2::element_blank())
+
+  # Display chart, but also pipe through original result
+  print(g)
+  attr(x, "plot") <- g
+  return(x)
 }
 
 ## Visualize as quantile-quantile plot.
@@ -425,13 +442,13 @@ visualize_regress_pp <- function(x, design = design_lmu()) {
 ##
 ## @param x a [tdcmm] model
 ##
-## @return a [ggplot2] object
+## @return the [tdcmm] object x for display with the plot as an attribute
 ##
 ## @family tdcmm visualize
 #
 ## @keywords internal
 visualize_regress_qq <- function(x, design = design_lmu()) {
-  x %>%
+  g <- x %>%
     model() %>%
     ggplot2::ggplot(ggplot2::aes(sample = .data$.stdresid)) +
     ggplot2::stat_qq(alpha = .25) +
@@ -442,6 +459,11 @@ visualize_regress_qq <- function(x, design = design_lmu()) {
     ggplot2::scale_y_continuous("Sample Quantiles",
                                 n.breaks = 8) +
     design$theme(panel.grid = ggplot2::element_blank())
+
+  # Display chart, but also pipe through original result
+  print(g)
+  attr(x, "plot") <- g
+  return(x)
 }
 
 ## Visualize as scale-location plot.
@@ -449,13 +471,13 @@ visualize_regress_qq <- function(x, design = design_lmu()) {
 ##
 ## @param x a [tdcmm] model
 ##
-## @return a [ggplot2] object
+## @return the [tdcmm] object x for display with the plot as an attribute
 ##
 ## @family tdcmm visualize
 ##
 ## @keywords internal
 visualize_regress_scaloc <- function(x, design = design_lmu()) {
-  x %>%
+  g <- x %>%
     model() %>%
     ggplot2::ggplot(ggplot2::aes(x = .data$.fitted,
                                  y = sqrt(abs(.data$.stdresid)))) +
@@ -471,6 +493,11 @@ visualize_regress_scaloc <- function(x, design = design_lmu()) {
     ggplot2::scale_y_continuous(expression(sqrt("|Standardized Residuals|")),
                                 n.breaks = 8) +
     design$theme(panel.grid = ggplot2::element_blank())
+
+  # Display chart, but also pipe through original result
+  print(g)
+  attr(x, "plot") <- g
+  return(x)
 }
 
 ## Visualize as residuals v. leverage plot.
@@ -478,7 +505,7 @@ visualize_regress_scaloc <- function(x, design = design_lmu()) {
 ##
 ## @param x a [tdcmm] model
 ##
-## @return a [ggplot2] object
+## @return the [tdcmm] object x for display with the plot as an attribute
 ##
 ## @family tdcmm visualize
 ##
@@ -491,7 +518,7 @@ visualize_regress_reslev <- function(x, design = design_lmu()) {
     tibble::rownames_to_column(var = "case_number") %>%
     dplyr::slice_max(.data$.cooksd,
                      n = 5)
-  x %>%
+  g <- x %>%
     model() %>%
     ggplot2::ggplot(ggplot2::aes(x = .data$.hat,
                                  y = .data$.stdresid)) +
@@ -511,6 +538,11 @@ visualize_regress_reslev <- function(x, design = design_lmu()) {
     ggplot2::scale_y_continuous("Standardized Residuals",
                                 n.breaks = 8) +
     design$theme(panel.grid = ggplot2::element_blank())
+
+  # Display chart, but also pipe through original result
+  print(g)
+  attr(x, "plot") <- g
+  return(x)
 }
 
 # Constructors ----

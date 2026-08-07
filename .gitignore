@@ -58,3 +58,6 @@ rsconnect/
 /doc/
 data-raw/WoJ.sav
 inst/doc
+
+# Custom test ignores
+tests/.gitignore

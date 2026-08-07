@@ -325,7 +325,7 @@ format_aov <- function(aov_model, test_var, data, group_var, descriptives,
 ##
 ## @param x a [tdcmm] model
 ##
-## @return a [ggplot2] object
+## @return the [tdcmm] object x for display with the plot as an attribute
 ##
 ## @family tdcmm visualize
 #
@@ -377,7 +377,7 @@ visualize_unianova <- function(x, design = design_lmu()) {
   }
 
   # visualize
-  data %>%
+  g <- data %>%
     dplyr::mutate(Variable = forcats::as_factor(Variable),
                   Variable_desc = forcats::fct_rev(Variable)) %>%
     ggplot2::ggplot(ggplot2::aes(xmin = ci_95_ll,
@@ -396,6 +396,12 @@ visualize_unianova <- function(x, design = design_lmu()) {
                                 guide = ggplot2::guide_legend(reverse = TRUE)) +
     design$theme() +
     ggplot2::theme(legend.position = "bottom")
+
+
+  # Display chart, but also pipe through original result
+  print(g)
+  attr(x, "plot") <- g
+  return(x)
 }
 
 

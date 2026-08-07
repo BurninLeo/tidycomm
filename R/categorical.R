@@ -196,7 +196,7 @@ col_percs <- function(x) {
 ##
 ## @param x a [tdcmm] model
 ##
-## @return a [ggplot2] object
+## @return the [tdcmm] object x for display with the plot as an attribute
 ##
 ## @family tdcmm visualize
 ##
@@ -238,7 +238,10 @@ visualize_tab_frequencies <- function(x, design = design_lmu()) {
             call. = FALSE)
   }
 
-  return(g)
+  # Display chart, but also pipe through original result
+  print(g)
+  attr(x, "plot") <- g
+  return(x)
 }
 
 ## Visualize `crosstab()` as horizontal stacked bar plot, either absolute or
@@ -246,7 +249,7 @@ visualize_tab_frequencies <- function(x, design = design_lmu()) {
 ##
 ## @param x a [tdcmm] model
 ##
-## @return a [ggplot2] object
+## @return the [tdcmm] object x for display with the plot as an attribute
 ##
 ## @family tdcmm visualize
 #
@@ -316,7 +319,10 @@ visualize_crosstab <- function(x, design = design_lmu()) {
     design$theme() +
     ggplot2::theme(legend.position = "bottom")
 
-  return(g)
+  # Display chart, but also pipe through original result
+  print(g)
+  attr(x, "plot") <- g
+  return(x)
 }
 
 
